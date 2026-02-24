@@ -6,10 +6,20 @@ export interface IDriverProfile extends Document {
     name: string;
     profileImage?: string;
     experienceYears: number;
-    transmissionExpertise: 'manual' | 'automatic' | 'both';
+    transmissionExpertise: 'MANUAL' | 'AUTOMATIC' | 'BOTH';
     rating: number;
     totalRatings: number; // To calculate average
+    totalTrips?: number;
     isOnline: boolean;
+    alternatePhone?: string;
+    address?: {
+        street: string;
+        city: string;
+        state: string;
+        pincode: string;
+        country: string;
+    };
+    membershipType: 'standard' | 'gold' | 'premium';
     documents: mongoose.Types.ObjectId[]; // Ref to Document collection
     bankDetails?: {
         bankName: string;
@@ -23,6 +33,12 @@ export interface IDriverProfile extends Document {
         phone: string;
         relationship: string;
     };
+    statistics?: {
+        acceptanceRate: number;
+        completionRate: number;
+        cancellationRate: number;
+        onlineHours: number;
+    };
     currentLocation?: {
         type: 'Point';
         coordinates: number[]; // [lng, lat]
@@ -30,13 +46,14 @@ export interface IDriverProfile extends Document {
         updatedAt?: Date;
     };
     joinedAt: Date;
-    onboardingStatus: 'pending' | 'documents_submitted' | 'under_review' | 'verified' | 'rejected';
+    onboardingStatus: 'PENDING' | 'DOCUMENTS_SUBMITTED' | 'UNDER_REVIEW' | 'VERIFIED' | 'REJECTED';
     preferences?: {
         language: string;
         notifications: boolean;
         theme: 'light' | 'dark' | 'system';
     };
 }
+
 
 const DriverProfileSchema = new Schema<IDriverProfile>({
     userId: {
@@ -57,8 +74,8 @@ const DriverProfileSchema = new Schema<IDriverProfile>({
     },
     transmissionExpertise: {
         type: String,
-        enum: ['manual', 'automatic', 'both'],
-        default: 'both'
+        enum: ['MANUAL', 'AUTOMATIC', 'BOTH'],
+        default: 'BOTH'
     },
     rating: {
         type: Number,
@@ -71,6 +88,23 @@ const DriverProfileSchema = new Schema<IDriverProfile>({
         type: Boolean,
         default: false,
         index: true
+    },
+    alternatePhone: { type: String },
+    address: {
+        street: { type: String, default: '' },
+        city: { type: String, default: 'Hyderabad' },
+        state: { type: String, default: 'Telangana' },
+        pincode: { type: String, default: '' },
+        country: { type: String, default: 'India' }
+    },
+    membershipType: {
+        type: String,
+        enum: ['standard', 'gold', 'premium'],
+        default: 'standard'
+    },
+    totalTrips: {
+        type: Number,
+        default: 0
     },
     documents: [{
         type: Schema.Types.ObjectId,
@@ -88,7 +122,14 @@ const DriverProfileSchema = new Schema<IDriverProfile>({
         phone: { type: String },
         relationship: { type: String }
     },
+    statistics: {
+        acceptanceRate: { type: Number, default: 100 },
+        completionRate: { type: Number, default: 100 },
+        cancellationRate: { type: Number, default: 0 },
+        onlineHours: { type: Number, default: 0 }
+    },
     currentLocation: {
+
         type: {
             type: String,
             enum: ['Point'],
@@ -107,8 +148,8 @@ const DriverProfileSchema = new Schema<IDriverProfile>({
     },
     onboardingStatus: {
         type: String,
-        enum: ['pending', 'documents_submitted', 'under_review', 'verified', 'rejected'],
-        default: 'pending'
+        enum: ['PENDING', 'DOCUMENTS_SUBMITTED', 'UNDER_REVIEW', 'VERIFIED', 'REJECTED'],
+        default: 'PENDING'
     },
     preferences: {
         language: { type: String, default: 'en' },

@@ -237,11 +237,11 @@ export const DriverHomeStats: React.FC<DriverHomeStatsProps> = ({
                             </div>
                         </div>
                         <div className="grid grid-cols-2 gap-4 mt-4">
-                            <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50">
+                            <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg bg-opacity-50 dark:bg-opacity-50">
                                 <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">This Week</p>
                                 <p className="text-lg font-bold text-slate-900 dark:text-white">₹{earnings.week}</p>
                             </div>
-                            <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50">
+                            <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg bg-opacity-50 dark:bg-opacity-50">
                                 <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">This Month</p>
                                 <p className="text-lg font-bold text-slate-900 dark:text-white">₹{earnings.month}</p>
                             </div>
@@ -293,7 +293,7 @@ export const DriverHomeStats: React.FC<DriverHomeStatsProps> = ({
                         </div>
                         <div className="space-y-3">
                             {topPlaces.map((place, index) => (
-                                <div key={index} className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-lg backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50">
+                                <div key={index} className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-lg bg-opacity-50 dark:bg-opacity-50">
                                     <div className="flex items-center gap-3 flex-1">
                                         <div className="w-8 h-8 rounded bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 flex items-center justify-center flex-shrink-0">
                                             <Navigation size={14} />
@@ -410,7 +410,7 @@ const TipCard: React.FC<{
     title: string;
     description: string;
 }> = ({ icon: Icon, title, description }) => (
-    <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50">
+    <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg bg-opacity-50 dark:bg-opacity-50">
         <div className="flex items-start gap-2 mb-2">
             <div className="w-6 h-6 rounded bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 flex items-center justify-center flex-shrink-0">
                 <Icon size={12} />

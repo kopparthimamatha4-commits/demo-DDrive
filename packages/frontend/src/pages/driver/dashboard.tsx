@@ -1,24 +1,77 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/router';
-import { ChevronRight, Phone, X, MapPin, Search, RotateCw, Power } from 'lucide-react';
+import type { NextPageWithLayout } from '../_app';
+import { ChevronRight, Search, AlertCircle, CheckCircle2, Circle, Clock, DollarSign, MapPin, Navigation, Star, Timer, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { DriverLayout } from '@/components/driver/layout/DriverLayout';
 import { MapContainer } from '@/components/map/MapContainer';
 import { IncomingRequestPanel } from '@/components/driver/booking/IncomingRequestPanel';
-import { DriverTripControls } from '@/components/driver/booking/DriverTripControls';
-import { RideCompletionSummary } from '@/components/driver/booking/RideCompletionSummary';
+import { DriverGoingToPickup } from '@/components/driver/booking/DriverGoingToPickup';
 import { DriverOverviewSection } from '@/components/driver/dashboard/DriverOverviewSection';
 import { DriverOnboardingStatusCard } from '@/components/driver/dashboard/DriverOnboardingStatusCard';
-import { LocationPermission } from '@/components/shared/LocationPermission';
-import { io } from 'socket.io-client';
 import { api } from '@/services/api';
 import { useCurrentLocation } from '@/hooks/useCurrentLocation';
 import { useAuth } from '@/context/AuthContext';
 import { socketService } from '@/services/socket';
-import { DriverOnlineIdle, DriverIncomingRequest, DriverArrivedDestination, DriverPaymentConfirmation, DriverRideCompleted, DriverActiveTrip } from '@/components/driver/home/DriverComponents';
+import { DriverOnlineIdle, DriverArrivedDestination, DriverPaymentConfirmation, DriverRideCompleted, DriverActiveTrip } from '@/components/driver/home/DriverComponents';
 
 // --- Types ---
 type DriverStatus = 'offline' | 'online' | 'searching' | 'request' | 'pickup_nav' | 'arrived_pickup' | 'otp_verification' | 'in_progress' | 'arrived_destination' | 'payment' | 'completed';
+
+interface Ride {
+    _id?: string;
+    tripId: string;
+    rideId: string;
+    status: string;
+    rider: {
+        id: string;
+        name: string;
+        rating: number;
+        profileImage?: string;
+        totalTrips: number;
+        phone?: string;
+    };
+    vehicle: {
+        type: string;
+        model?: string;
+        image?: string;
+        transmission?: string;
+    };
+    pickup: {
+        lat: number;
+        lng: number;
+        address: string;
+        name: string;
+        distanceFromDriver?: string;
+    };
+    dropoff: {
+        lat: number;
+        lng: number;
+        address: string;
+        name: string;
+    };
+    fare: number;
+    distance: number;
+    duration: number;
+    paymentMethod: 'cash' | 'online' | 'wallet' | 'CASH' | 'WALLET' | 'UPI' | 'CARD';
+    rideType?: string;
+    notes?: string;
+    otp?: string;
+    driverInfo?: any;
+    createdAt?: string;
+}
+
+interface PerformanceStats {
+    earnings: { time: string; amount: number }[];
+    trips: { day: string; trips: number }[];
+    stats: {
+        totalEarnings?: number;
+        totalTrips?: number;
+        acceptanceRate: number;
+        completionRate: number;
+        rating: number;
+    };
+}
 
 // --- Dummy Data ---
 
@@ -36,7 +89,8 @@ const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: numbe
     return (R * c).toFixed(1);
 };
 
-export default function DriverDashboard() {
+
+const DriverDashboard: NextPageWithLayout = () => {
     const containerRef = useRef<HTMLDivElement>(null);
     const isResizingRef = useRef(false);
     const router = useRouter();
@@ -44,31 +98,32 @@ export default function DriverDashboard() {
 
     // --- State ---
     const [status, setStatus] = useState<DriverStatus>('offline');
-    const [ride, setRide] = useState<any>(null);
-    const [isQueueModeOn, setIsQueueModeOn] = useState(false);
+    const [ride, setRide] = useState<Ride | null>(null);
+    /* const [isQueueModeOn, setIsQueueModeOn] = useState(false); */
 
     // Onboarding State (Mocked)
-    const [isOnboardingCompleted, setIsOnboardingCompleted] = useState(false);
-    const [onboardingStep, setOnboardingStep] = useState(1);
+    const [isOnboardingCompleted] = useState(false);
+    const [onboardingStep] = useState(1);
 
     // Location Hook
-    const { location: realLocation, isEnabled: isLocationEnabled, toggleLocation: toggleLocationTracking, loading: locLoading } = useCurrentLocation();
+    const { location: realLocation /*, isEnabled: isLocationEnabled, toggleLocation: toggleLocationTracking, loading: locLoading */ } = useCurrentLocation();
     const { user, loading: authLoading } = useAuth();
 
     // Socket & Data
-    const [socket, setSocket] = useState<any>(null);
+    const [socket, setSocket] = useState<import('socket.io-client').Socket | null>(null);
     const [currentDriver, setCurrentDriver] = useState<any>(null);
     const [profileLoading, setProfileLoading] = useState(true);
+    const [performance, setPerformance] = useState<PerformanceStats | null>(null);
 
     // Role-based access is now handled by RoleGuard in DriverLayout.
     // Redundant manual check removed to prevent flickering.
 
     // Fetch Driver Profile & Status
     useEffect(() => {
-        if (!user) return; // Wait for user to be loaded
-        if (user.role !== 'driver') return; // Don't fetch if not a driver
+        // Access control is handled by RoleGuard in DriverLayout.
+        if (!user || user.role?.toLowerCase() !== 'driver') return;
 
-        const fetchInitData = async () => {
+        const fetchData = async () => {
             try {
                 // Fetch Profile
                 // Use plural 'drivers' to hit the MongoDB controller
@@ -84,6 +139,12 @@ export default function DriverDashboard() {
                     if (isOnline) setStatus('online');
                     else setStatus('offline');
                 }
+
+                // Fetch Performance
+                const perfRes = await api.get('/drivers/performance');
+                if (perfRes.success) {
+                    setPerformance(perfRes.data);
+                }
             } catch (error) {
                 console.error("Failed to fetch driver data", error);
             } finally {
@@ -91,7 +152,7 @@ export default function DriverDashboard() {
             }
         };
 
-        fetchInitData();
+        fetchData();
     }, [user]);
 
     // Safety timeout
@@ -104,7 +165,7 @@ export default function DriverDashboard() {
         return () => clearTimeout(timer);
     }, [profileLoading]);
 
-    const isLoading = authLoading || profileLoading;
+    /* const isLoading = authLoading || profileLoading; */
 
     // Adjust layout for Incoming Request
     useEffect(() => {
@@ -151,12 +212,13 @@ export default function DriverDashboard() {
             console.log("[Dashboard] New ride received. vehicle.image:", trip.vehicle?.image || '(none ??? rider has no vehicle photo)');
             console.log("[Dashboard] Full ride data:", trip);
             // Verify if trip has rider info
-            const riderData = trip.rider || {};
+            const riderData = (trip.rider || {}) as any;
 
             const formattedRide = {
                 ...trip,
-                tripId: trip._id,
-                rideId: trip._id, // Keep for backward compatibility
+                tripId: trip.tripId, // Correctly use tripId from payload
+                rideId: trip.tripId,
+                _id: trip.tripId,    // Map _id to tripId for consistency
                 rider: {
                     id: riderData._id || riderData.id,
                     name: riderData.name || "Rider",
@@ -175,19 +237,20 @@ export default function DriverDashboard() {
                     address: trip.pickup?.address || trip.pickup?.name,
                     lat: trip.pickup?.lat,
                     lng: trip.pickup?.lng,
-                    name: trip.pickup?.name,
+                    name: trip.pickup?.name || trip.pickup?.address || 'Pickup',
                     distanceFromDriver: 'Nearby'
                 },
                 dropoff: {
                     address: trip.dropoff?.address || trip.dropoff?.name,
                     lat: trip.dropoff?.lat,
                     lng: trip.dropoff?.lng,
-                    name: trip.dropoff?.name
+                    name: trip.dropoff?.name || trip.dropoff?.address || 'Dropoff'
                 },
                 fare: trip.fare,
                 distance: trip.distance,
                 duration: trip.duration,
                 paymentMethod: trip.paymentMethod || 'cash',
+                status: trip.status || 'REQUESTED',
                 rideType: trip.serviceType || trip.vehicleType,
                 notes: trip.notes || '',
                 createdAt: trip.createdAt || new Date().toISOString()
@@ -216,7 +279,9 @@ export default function DriverDashboard() {
 
             // Format data for IncomingRequestPanel
             const formattedRide = {
+                _id: data.tripId,              // CRITICAL: Map for handleAcceptRide
                 tripId: data.tripId,
+                rideId: data.tripId,
                 rider: {
                     id: data.rider.id,
                     name: data.rider.name || "Rider",
@@ -224,7 +289,7 @@ export default function DriverDashboard() {
                     rating: data.rider.rating || 5.0,
                     totalTrips: data.rider.totalTrips || 0,
                     phone: data.rider.phone
-                },
+                } as Ride['rider'],
                 vehicle: {
                     type: data.vehicle?.type || data.vehicleType || 'Standard',
                     model: data.vehicle?.model,
@@ -234,20 +299,21 @@ export default function DriverDashboard() {
                 pickup: {
                     lat: data.pickup.lat,
                     lng: data.pickup.lng,
-                    name: data.pickup.name,
+                    name: data.pickup.name || data.pickup.address || 'Pickup',
                     address: data.pickup.address,
                     distanceFromDriver: data.pickup.distanceFromDriver
-                },
+                } as Ride['pickup'],
                 dropoff: {
                     lat: data.dropoff.lat,
                     lng: data.dropoff.lng,
-                    name: data.dropoff.name,
+                    name: data.dropoff.name || data.dropoff.address || 'Dropoff',
                     address: data.dropoff.address
-                },
+                } as Ride['dropoff'],
                 fare: data.fare,
                 distance: data.distance,
                 duration: data.duration,
                 paymentMethod: data.paymentMethod,
+                status: data.status || 'REQUESTED',
                 rideType: data.rideType,
                 notes: data.notes,
                 createdAt: data.createdAt
@@ -284,7 +350,7 @@ export default function DriverDashboard() {
             newSocket.off('ride:incoming_request', onIncomingRequest);
             newSocket.off('RIDE_CANCELLED', onRideCancelled);
         };
-    }, [status, user]);
+    }, [status, user, currentDriver, realLocation]);
 
     // Sync driver location to socket
     useEffect(() => {
@@ -345,30 +411,51 @@ export default function DriverDashboard() {
 
     const handleAcceptRide = async () => {
         if (!ride || !user) return;
+
+        // Robust ID selection: Check all possible fields
+        const tripIdentifier = ride._id || ride.tripId || ride.rideId;
+
+        if (!tripIdentifier) {
+            console.error("[Dashboard] CRITICAL: No valid trip ID found in ride object", ride);
+            alert("Error: Invalid ride data. Please refresh.");
+            return;
+        }
+
         try {
+            console.log('[Dashboard] Accepting ride:', tripIdentifier);
             // Call API to persist acceptance
-            const res = await api.post(`/trips/${ride.tripId || ride.rideId}/driver-accept`, {
+            const res = await api.post(`/trips/${tripIdentifier}/driver-accept`, {
                 driverInfo: {
                     location: realLocation || { lat: 0, lng: 0 } // Fallback for type safety
                 }
             });
 
-            if (res || res.status === 'DRIVER_ACCEPTED') {
+            console.log('[Dashboard] Accept API response:', res);
+
+            if (res && (res.status === 'DRIVER_ACCEPTED' || res.status === 'DRIVER_ON_THE_WAY')) {
+                // Update the local ride object with the response, which contains full details
+                setRide(res as any);
+
                 // Emit socket event for immediate rider notification
                 if (socket) {
                     socket.emit('trip:accepted', {
-                        tripId: ride.tripId || ride.rideId,
+                        tripId: tripIdentifier,
                         driverId: user.id
                     });
                 }
+
+                // Force state update to trigger UI change
                 setStatus('pickup_nav');
+                console.log('[Dashboard] State updated to pickup_nav');
             } else {
-                console.error("Failed to accept ride", res);
+                console.error("Failed to accept ride - invalid status in response", res);
+                if (res?.error) alert(res.error);
                 setStatus('online');
                 setRide(null);
             }
-        } catch (err) {
+        } catch (err: any) {
             console.error("Error accepting ride:", err);
+            alert(err.message || "Failed to accept ride");
             setStatus('online');
             setRide(null);
         }
@@ -422,8 +509,8 @@ export default function DriverDashboard() {
                 lng: 78.4071
             },
             fare: 285,
-            distance: "5.2",
-            duration: "18",
+            distance: 5.2,
+            duration: 18,
             paymentMethod: "cash" as const,
             rideType: "Ride Mini",
             vehicleType: "4w",
@@ -436,6 +523,7 @@ export default function DriverDashboard() {
                 transmission: "Automatic"
             },
             notes: "I have luggage.",
+            status: "REQUESTED",
             createdAt: new Date().toISOString()
         };
         setRide(mockRide);
@@ -538,18 +626,45 @@ export default function DriverDashboard() {
                                 key={ride.rideId}
                                 ride={{
                                     ...ride,
+                                    vehicle: ride.vehicle || { type: 'Standard' },
                                     pickup: {
                                         ...ride.pickup,
-                                        distance: `${calculateDistance(currentLoc.lat, currentLoc.lng, ride.pickup.lat, ride.pickup.lng)} km`
-                                    }
-                                }}
+                                        distanceFromDriver: `${calculateDistance(realLocation?.lat || 0, realLocation?.lng || 0, ride.pickup.lat, ride.pickup.lng)} km`
+                                    },
+                                    createdAt: ride.createdAt || new Date().toISOString()
+                                } as any}
                                 onAccept={handleAcceptRide}
                                 onDecline={handleRejectRide}
                             />
                         )}
 
-                        {/* ACTIVE TRIP - Unified Component */}
-                        {['pickup_nav', 'arrived_pickup', 'otp_verification', 'in_progress'].includes(status) && ride && (
+                        {/* GOING TO PICKUP - New Component */}
+                        {status === 'pickup_nav' && ride && (
+                            <DriverGoingToPickup
+                                ride={{
+                                    rider: ride.rider,
+                                    pickup: {
+                                        ...ride.pickup,
+                                        distanceFromDriver: `${calculateDistance(realLocation?.lat || 0, realLocation?.lng || 0, ride.pickup.lat, ride.pickup.lng)} km`
+                                    },
+                                    dropoff: ride.dropoff,
+                                    fare: ride.fare,
+                                    distance: ride.distance,
+                                    vehicle: ride.driverInfo?.vehicle || ride.vehicle || {
+                                        model: 'Standard',
+                                        number: 'TS00XX0000',
+                                        color: 'Silver'
+                                    }
+                                }}
+                                onArrived={handleConfirmArrival}
+                                onCall={handleContact}
+                                onMessage={() => alert("Chat coming soon")}
+                                onCancel={handleCancelRide}
+                            />
+                        )}
+
+                        {/* ACTIVE TRIP - Unified Component (Only for post-arrival stages) */}
+                        {['arrived_pickup', 'otp_verification', 'in_progress'].includes(status) && ride && (
                             <DriverActiveTrip
                                 ride={ride}
                                 status={status}
@@ -584,6 +699,7 @@ export default function DriverDashboard() {
                         {/* RIDE COMPLETED */}
                         {status === 'completed' && (
                             <DriverRideCompleted
+                                ride={ride}
                                 onGoOnline={() => {
                                     setStatus('online');
                                     setRide(null);
@@ -604,8 +720,8 @@ export default function DriverDashboard() {
                     {/* RIGHT PANEL: MAP */}
                     <div className="flex-1 relative bg-slate-100 dark:bg-slate-950 min-w-[30%]">
                         <MapContainer
-                            startLocation={currentLoc}
-                            driverLocation={currentLoc}
+                            startLocation={realLocation || DUMMY_DRIVER_LOC}
+                            driverLocation={realLocation || DUMMY_DRIVER_LOC}
                             pickup={ride?.pickup}
                             dropoff={ride?.dropoff}
                             routeStatus={getMapStatus(status)}
@@ -617,14 +733,15 @@ export default function DriverDashboard() {
                 {/* --- BOTTOM: OVERVIEW SECTION --- */}
                 <div className="p-4 pt-0 bg-transparent">
                     <DriverOverviewSection
-                        earnings={{
-                            today: currentDriver?.earnings?.today || 0,
-                            week: currentDriver?.earnings?.week || 0
-                        }}
+                        earnings={currentDriver?.earnings || { today: 0, week: 0 }}
                         trips={currentDriver?.totalTrips || 0}
                         hours={currentDriver?.statistics?.onlineHours || 0}
-                        rating={currentDriver?.rating || 5.0}
-                        busyArea={currentDriver?.city || "Hitech City"}
+                        rating={currentDriver?.rating || 4.8}
+                        recentRides={currentDriver?.recentRides}
+                        busyArea={currentDriver?.busyArea || "Hitech City"}
+                        chartData={performance as any}
+                        acceptanceRate={performance?.stats?.acceptanceRate}
+                        completionRate={performance?.stats?.completionRate}
                     />
                 </div>
 
@@ -636,3 +753,5 @@ export default function DriverDashboard() {
 DriverDashboard.getLayout = function getLayout(page: React.ReactElement) {
     return <DriverLayout disableScroll={true}>{page}</DriverLayout>;
 };
+
+export default DriverDashboard;

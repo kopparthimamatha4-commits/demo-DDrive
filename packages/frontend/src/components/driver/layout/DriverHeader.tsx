@@ -19,6 +19,8 @@ interface DriverHeaderProps {
 export const DriverHeader: React.FC<DriverHeaderProps> = ({ onMenuClick, onProfileClick, sidebarOpen }) => {
     const router = useRouter();
     const { user, profile } = useAuth();
+
+
     const { theme, setTheme } = useTheme();
     const { locationEnabled, setLocationEnabled, retryLocationUpdate, locationName } = useLocation();
 
@@ -71,7 +73,7 @@ export const DriverHeader: React.FC<DriverHeaderProps> = ({ onMenuClick, onProfi
     };
 
     return (
-        <header className="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-100 dark:border-slate-800 transition-colors duration-300">
+        <header className="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 border-b border-slate-100 dark:border-slate-800 transition-colors duration-300">
             <div className="w-full px-6 h-16 flex items-center justify-between">
                 {/* Left: Greeting & Name */}
                 <div className="flex items-center gap-4">

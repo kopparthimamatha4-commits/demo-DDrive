@@ -54,7 +54,7 @@ export default function DriverLearning() {
                             className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:scale-105 transition-transform duration-700"
                         />
                         <div className="relative z-10 text-center text-white p-6">
-                            <div className="w-16 h-16 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center mx-auto mb-4 group-hover:bg-emerald-500 transition-colors">
+                            <div className="w-16 h-16 rounded-full bg-white/20 flex items-center justify-center mx-auto mb-4 group-hover:bg-emerald-500 transition-colors">
                                 <PlayCircle size={32} className="fill-white" />
                             </div>
                             <h2 className="text-2xl md:text-3xl font-black tracking-tight mb-2">Mastering the Morning Rush</h2>

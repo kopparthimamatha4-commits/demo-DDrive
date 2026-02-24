@@ -44,11 +44,11 @@ export default function DriverIncentives() {
                             <h1 className="text-3xl font-black tracking-tight mb-2">Incentives & Quests</h1>
                             <p className="text-indigo-100 font-medium max-w-md">Complete quests and drive during peak hours to unlock exclusive cash bonuses.</p>
                             <div className="flex gap-4 mt-6">
-                                <div className="bg-white/10 backdrop-blur-md rounded-xl p-4 min-w-[120px]">
+                                <div className="bg-white/10 rounded-xl p-4 min-w-[120px]">
                                     <p className="text-xs font-bold uppercase tracking-wider opacity-70">Earned This Week</p>
                                     <p className="text-2xl font-black mt-1">₹850</p>
                                 </div>
-                                <div className="bg-white/10 backdrop-blur-md rounded-xl p-4 min-w-[120px]">
+                                <div className="bg-white/10 rounded-xl p-4 min-w-[120px]">
                                     <p className="text-xs font-bold uppercase tracking-wider opacity-70">Active Quests</p>
                                     <p className="text-2xl font-black mt-1">2</p>
                                 </div>
@@ -127,7 +127,7 @@ export default function DriverIncentives() {
                                     </div>
                                 ))}
                             </div>
-                            <button className="w-full p-4 text-xs font-bold text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors uppercase tracking-wider relative z-10 backdrop-blur-sm bg-opacity-50">
+                            <button className="w-full p-4 text-xs font-bold text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors uppercase tracking-wider relative z-10 bg-opacity-50">
                                 View All History
                             </button>
                         </div>

@@ -85,15 +85,16 @@ export default function DriverProfile() {
 
     const fetchProfile = async () => {
         try {
-            // Using corrected endpoint
-            const res = await api.get('/drivers/profile');
+            // Using the standardized /api/driver/profile endpoint which provides real calculated data
+            const res = await api.get('/driver/profile');
             const data = res.success ? res.data : null;
 
+
             if (data) {
-                // Documents array -> Object mapping
-                const docs = data.documents || [];
-                const pcc = docs.find((d: any) => d.type === 'pcc');
-                const license = docs.find((d: any) => d.type === 'license');
+                // Documents Object Handling (Fix for "docs.find is not a function")
+                const docs = data.documents || {};
+                const pcc = docs.pcc || docs.backgroundCheck;
+                const license = docs.drivingLicense;
 
                 setProfile({
                     ...data,
@@ -111,7 +112,7 @@ export default function DriverProfile() {
                     // Documents
                     documents: {
                         drivingLicense: license ? { status: license.status, expiryDate: license.expiryDate ? new Date(license.expiryDate).toLocaleDateString() : 'N/A' } : { status: 'Missing', expiryDate: '' },
-                        pcc: pcc ? { status: pcc.status, expiryDate: pcc.expiryDate ? new Date(pcc.expiryDate).toLocaleDateString() : 'N/A' } : { status: 'Missing', expiryDate: '' }
+                        pcc: pcc ? { status: pcc.status, expiryDate: pcc.expiryDate || pcc.validUntil ? new Date(pcc.expiryDate || pcc.validUntil).toLocaleDateString() : 'N/A' } : { status: 'Missing', expiryDate: '' }
                     },
                     // Defaults for missing backend fields
                     earnings: data.earnings || { today: 0, week: 0, month: 0, total: 0 },
@@ -133,19 +134,26 @@ export default function DriverProfile() {
                 });
 
                 if (data.profileImage) {
-                    setImagePreview(data.profileImage);
+                    const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4001/api';
+                    const BASE_URL = API_URL.replace(/\/api\/?$/, '');
+                    if (data.profileImage.startsWith('http')) {
+                        setImagePreview(data.profileImage);
+                    } else {
+                        setImagePreview(`${BASE_URL}${data.profileImage}`);
+                    }
                 }
             } else {
                 throw new Error("No data returned");
             }
-        } catch (err) {
+        } catch (err: any) {
             console.error('Failed to fetch profile, using fallbacks:', err);
+            (window as any)._lastError = err?.message || "Unknown error";
             // Fallback for new users or API errors to prevent "Page Unavailable"
             setProfile({
-                id: user?.id || "",
-                name: user?.name || "Driver",
-                email: user?.email || "",
-                phone: user?.phone || "",
+                id: (user as any)?.id || "",
+                name: (user as any)?.name || "Driver",
+                email: (user as any)?.email || "",
+                phone: (user as any)?.phone || "",
                 alternatePhone: "",
                 profileImage: "",
                 address: { street: "", city: "Hyderabad", state: "Telangana", pincode: "", country: "India" },
@@ -154,13 +162,33 @@ export default function DriverProfile() {
                 rating: 5.0,
                 totalTrips: 0,
                 joinedDate: new Date().toISOString(),
-                documents: { drivingLicense: { status: 'Missing', expiryDate: '' }, pcc: { status: 'Missing', expiryDate: '' } },
+                documents: {
+                    drivingLicense: { status: "pending", expiryDate: "" },
+                    pcc: { status: "pending", expiryDate: "" }
+                },
                 earnings: { today: 0, week: 0, month: 0, total: 0 },
-                statistics: { acceptanceRate: 100, completionRate: 100, cancellationRate: 0, onlineHours: 0, averageRating: 5 },
-                membership: { type: 'standard', commission: 10, benefits: [], validUntil: '' },
-                bankDetails: { accountHolderName: "", accountNumber: "", ifscCode: "", bankName: "", branch: "" }
+                statistics: {
+                    acceptanceRate: 100,
+                    completionRate: 100,
+                    cancellationRate: 0,
+                    onlineHours: 0,
+                    averageRating: 5.0
+                },
+                membership: {
+                    type: "Standard",
+                    commission: 15,
+                    benefits: ["Basic Support"]
+                },
+                bankDetails: {
+                    accountHolderName: "",
+                    accountNumber: "",
+                    ifscCode: "",
+                    bankName: "",
+                    branch: ""
+                }
             });
-        } finally {
+        }
+        finally {
             setLoading(false);
         }
     };
@@ -371,14 +399,14 @@ export default function DriverProfile() {
 
             {/* Edit Profile Modal */}
             {isEditModalOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm animate-in fade-in p-4">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 animate-in fade-in p-4">
                     <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl w-full max-w-lg relative overflow-hidden flex flex-col max-h-[90vh]">
                         {/* Decorative Blobs */}
                         <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none"></div>
                         <div className="absolute bottom-0 left-0 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl -ml-20 -mb-20 pointer-events-none"></div>
 
                         {/* Header */}
-                        <div className="px-6 py-5 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center relative z-10 bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm">
+                        <div className="px-6 py-5 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center relative z-10 bg-white/50 dark:bg-slate-900/50">
                             <h3 className="font-bold text-lg text-slate-900 dark:text-white">Edit Profile</h3>
                             <button
                                 onClick={() => setIsEditModalOpen(false)}
@@ -452,7 +480,7 @@ export default function DriverProfile() {
                         </div>
 
                         {/* Footer */}
-                        <div className="p-6 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 backdrop-blur-sm relative z-10 flex gap-3">
+                        <div className="p-6 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 relative z-10 flex gap-3">
                             <button
                                 onClick={() => setIsEditModalOpen(false)}
                                 className="flex-1 py-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded-xl text-sm font-bold hover:bg-slate-50 dark:hover:bg-slate-700 transition-all font-bold uppercase tracking-wider"
@@ -475,7 +503,7 @@ export default function DriverProfile() {
 
             {/* Upgrade Modal */}
             {isUpgradeModalOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm animate-in fade-in p-4">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 animate-in fade-in p-4">
                     <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl w-full max-w-lg relative overflow-hidden">
                         {/* Blob in Modal */}
                         <div className="absolute top-0 right-0 w-64 h-64 bg-purple-500/10 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none"></div>
@@ -539,13 +567,13 @@ export default function DriverProfile() {
 
             {/* Bank Details Modal */}
             {isBankModalOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm animate-in fade-in p-4">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 animate-in fade-in p-4">
                     <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl w-full max-w-lg relative overflow-hidden flex flex-col max-h-[90vh]">
                         {/* Blobs */}
                         <div className="absolute top-0 left-0 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl -ml-20 -mt-20 pointer-events-none"></div>
 
                         {/* Header */}
-                        <div className="px-6 py-5 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center relative z-10 bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm">
+                        <div className="px-6 py-5 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center relative z-10 bg-white/50 dark:bg-slate-900/50">
                             <h3 className="font-bold text-lg text-slate-900 dark:text-white">Bank Account Details</h3>
                             <button
                                 onClick={() => setIsBankModalOpen(false)}
@@ -607,7 +635,7 @@ export default function DriverProfile() {
                         </div>
 
                         {/* Footer */}
-                        <div className="p-6 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 backdrop-blur-sm relative z-10">
+                        <div className="p-6 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 relative z-10">
                             <button
                                 onClick={() => setIsBankModalOpen(false)}
                                 className="w-full py-3 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-xl text-sm font-bold hover:shadow-lg transition-all uppercase tracking-wider"
@@ -647,7 +675,7 @@ const InfoRow = ({ label, value, icon: Icon }: any) => (
 );
 
 const DocItem = ({ label, doc }: any) => (
-    <div className="p-3 border border-slate-200 dark:border-slate-800 rounded bg-slate-50 dark:bg-slate-800/50 backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50">
+    <div className="p-3 border border-slate-200 dark:border-slate-800 rounded bg-slate-50 dark:bg-slate-800/50 bg-opacity-50 dark:bg-opacity-50">
         <div className="flex justify-between items-start mb-2">
             <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">{label}</span>
             <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${doc?.status === 'verified' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'

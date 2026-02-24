@@ -131,7 +131,7 @@ export default function DriverSettings() {
                             <div className="space-y-2">
                                 <button
                                     onClick={() => window.location.href = '/driver/profile'}
-                                    className="w-full p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-left group backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50"
+                                    className="w-full p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-left group bg-opacity-50 dark:bg-opacity-50"
                                 >
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-3">
@@ -149,7 +149,7 @@ export default function DriverSettings() {
 
                                 <button
                                     onClick={() => setShowPasswordModal(true)}
-                                    className="w-full p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-left group backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50"
+                                    className="w-full p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-left group bg-opacity-50 dark:bg-opacity-50"
                                 >
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-3">
@@ -173,7 +173,7 @@ export default function DriverSettings() {
                             <div className="space-y-2">
                                 <button
                                     onClick={() => setShowNotificationModal(true)}
-                                    className="w-full p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-left group backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50"
+                                    className="w-full p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-left group bg-opacity-50 dark:bg-opacity-50"
                                 >
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-3">
@@ -191,7 +191,7 @@ export default function DriverSettings() {
 
                                 <button
                                     onClick={() => setShowThemeModal(true)}
-                                    className="w-full p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-left group backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50"
+                                    className="w-full p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-left group bg-opacity-50 dark:bg-opacity-50"
                                 >
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-3">
@@ -213,7 +213,7 @@ export default function DriverSettings() {
 
                                 <button
                                     onClick={() => setShowLanguageModal(true)}
-                                    className="w-full p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-left group backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50"
+                                    className="w-full p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-left group bg-opacity-50 dark:bg-opacity-50"
                                 >
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-3">
@@ -239,7 +239,7 @@ export default function DriverSettings() {
                             <div className="space-y-2">
                                 <button
                                     onClick={() => setShowPrivacyModal(true)}
-                                    className="w-full p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-left group backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50"
+                                    className="w-full p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-left group bg-opacity-50 dark:bg-opacity-50"
                                 >
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-3">
@@ -263,7 +263,7 @@ export default function DriverSettings() {
                             <div className="space-y-2">
                                 <button
                                     onClick={() => window.location.href = '/driver/help'}
-                                    className="w-full p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-left group backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50"
+                                    className="w-full p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-left group bg-opacity-50 dark:bg-opacity-50"
                                 >
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-3">
@@ -287,7 +287,7 @@ export default function DriverSettings() {
                             <div className="space-y-2">
                                 <button
                                     onClick={() => setShowLogoutModal(true)}
-                                    className="w-full p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-red-50 dark:hover:bg-red-900/10 hover:border-red-200 dark:hover:border-red-800 transition-colors text-left group backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50"
+                                    className="w-full p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-red-50 dark:hover:bg-red-900/10 hover:border-red-200 dark:hover:border-red-800 transition-colors text-left group bg-opacity-50 dark:bg-opacity-50"
                                 >
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-3">
@@ -305,7 +305,7 @@ export default function DriverSettings() {
 
                                 <button
                                     onClick={() => setShowDeleteAccountModal(true)}
-                                    className="w-full p-4 rounded-lg border border-red-200 dark:border-red-800 hover:bg-red-50 dark:hover:bg-red-900/10 transition-colors text-left group backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50"
+                                    className="w-full p-4 rounded-lg border border-red-200 dark:border-red-800 hover:bg-red-50 dark:hover:bg-red-900/10 transition-colors text-left group bg-opacity-50 dark:bg-opacity-50"
                                 >
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-3">

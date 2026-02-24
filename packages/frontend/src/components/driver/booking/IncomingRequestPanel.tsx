@@ -38,7 +38,7 @@ interface IncomingRequestPanelProps {
         fare: number;
         distance: number;
         duration: number;
-        paymentMethod: 'cash' | 'online' | 'wallet';
+        paymentMethod: string;
         rideType?: string;
         notes?: string;
         createdAt: string;

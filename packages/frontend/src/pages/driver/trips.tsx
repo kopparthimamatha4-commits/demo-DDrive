@@ -311,7 +311,7 @@ export default function DriverTrips() {
                                             theme="driver"
                                         />
                                         {/* Overlay with subtle label */}
-                                        <div className="absolute top-2 right-2 z-10 px-1.5 py-0.5 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm rounded-md text-[8px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-tight shadow-sm border border-slate-100 dark:border-slate-800">
+                                        <div className="absolute top-2 right-2 z-10 px-1.5 py-0.5 bg-white/95 dark:bg-slate-900/95 rounded-md text-[8px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-tight shadow-sm border border-slate-100 dark:border-slate-800">
                                             {trip.from} → {trip.to}
                                         </div>
                                     </div>

@@ -7,6 +7,9 @@ import {
     ExternalLink
 } from 'lucide-react';
 
+import { api } from '@/services/api';
+import { useAuth } from '@/context/AuthContext';
+
 interface Notification {
     id: string;
     type: 'ride' | 'earnings' | 'system' | 'alert' | 'safety' | 'milestone';
@@ -20,83 +23,72 @@ interface Notification {
     priority?: 'high' | 'normal';
 }
 
-const DUMMY_NOTIFICATIONS: Notification[] = [
-    {
-        id: '1',
-        type: 'ride',
-        title: 'New Ride Request',
-        message: 'You have a new ride request from Hitech City to Jubilee Hills. Distance: 5.2 km.',
-        time: '2 mins ago',
-        date: 'today',
-        read: false,
-        actionLabel: 'View on Map',
-        actionRoute: '/driver/trip',
-        priority: 'high'
-    },
-    {
-        id: '2',
-        type: 'earnings',
-        title: 'Daily Earnings Update',
-        message: 'Congratulations! You earned ₹1,250 today from 8 completed trips.',
-        time: '1 hour ago',
-        date: 'today',
-        read: false,
-        actionLabel: 'View Revenue',
-        actionRoute: '/driver/earnings',
-    },
-    {
-        id: '5',
-        type: 'safety',
-        title: 'Safety Alert: Road Closure',
-        message: 'Major road closure on Jubilee Hills Road No. 36 due to construction. Expect delays.',
-        time: '3 hours ago',
-        date: 'today',
-        read: false,
-        actionLabel: 'Check Route',
-        actionRoute: '/driver/trip',
-        priority: 'high'
-    },
-    {
-        id: '6',
-        type: 'milestone',
-        title: 'New Rank Unlock: Silver Partner',
-        message: 'You reached Silver Partner status! Enjoy 10% lower platform fees for the next 7 days.',
-        time: '23 hours ago',
-        date: 'yesterday',
-        read: true,
-        actionLabel: 'View Benefits',
-        actionRoute: '/driver/earnings',
-    },
-    {
-        id: '3',
-        type: 'system',
-        title: 'App Update Available',
-        message: 'Version 2.2.0 is now available. Optimized GPS tracking and new dark mode improvements.',
-        time: '1 day ago',
-        date: 'older',
-        read: true,
-        actionLabel: 'Update Now',
-    },
-    {
-        id: '4',
-        type: 'alert',
-        title: 'High Demand Area',
-        message: 'Gachibowli area has high demand right now. Head there for 1.5x surge pricing!',
-        time: '2 days ago',
-        date: 'older',
-        read: true,
-        actionLabel: 'Navigate There',
-    }
-];
-
 export default function DriverNotifications() {
     const router = useRouter();
-    const [notifications, setNotifications] = useState<Notification[]>(DUMMY_NOTIFICATIONS);
+    const { user } = useAuth();
+    const [notifications, setNotifications] = useState<Notification[]>([]);
     const [filter, setFilter] = useState<'all' | 'unread'>('all');
+    const [loading, setLoading] = useState(true);
 
-    const handleDelete = (id: string) => {
-        setNotifications(notifications.filter(n => n.id !== id));
+    React.useEffect(() => {
+        fetchNotifications();
+    }, [user]);
+
+    const fetchNotifications = async () => {
+        try {
+            setLoading(true);
+            const res = await api.get('/notifications-data/notifications');
+            if (res.success && res.data) {
+                // Map Backend JSON to Frontend format
+                const mapped: Notification[] = res.data.map((n: any) => ({
+                    id: n.id,
+                    type: n.type === 'info' ? 'system' : (n.type === 'promotion' ? 'milestone' : n.type),
+                    title: n.title,
+                    message: n.message,
+                    time: new Date(n.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                    date: 'today', // Simplified for demo
+                    read: n.read || false,
+                    actionLabel: n.actionUrl ? 'View' : undefined,
+                    actionRoute: n.actionUrl,
+                    priority: n.priority || 'normal'
+                }));
+                setNotifications(mapped);
+            }
+        } catch (err) {
+            console.error('Failed to fetch notifications:', err);
+        } finally {
+            setLoading(false);
+        }
     };
+
+    const handleDelete = async (id: string) => {
+        try {
+            await api.delete(`/notifications-data/notifications/${id}`);
+            setNotifications(notifications.filter(n => n.id !== id));
+        } catch (err) {
+            console.error('Delete failed:', err);
+        }
+    };
+
+    const handleMarkAsRead = async (id: string) => {
+        try {
+            await api.put(`/notifications-data/notifications/${id}/read`, {});
+            setNotifications(notifications.map(n => n.id === id ? { ...n, read: true } : n));
+        } catch (err) {
+            console.error('Mark as read failed:', err);
+        }
+    };
+
+    if (loading) {
+        return (
+            <div className="h-full flex items-center justify-center bg-slate-50 dark:bg-slate-950">
+                <div className="flex flex-col items-center gap-4">
+                    <div className="w-8 h-8 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
+                    <p className="text-sm font-medium text-slate-500">Checking for updates...</p>
+                </div>
+            </div>
+        );
+    }
 
     const handleMarkAllRead = () => {
         setNotifications(notifications.map(n => ({ ...n, read: true })));
@@ -260,7 +252,7 @@ export default function DriverNotifications() {
     return (
         <div className="min-h-screen bg-slate-50/50 dark:bg-black">
             {/* Header Section */}
-            <div className="bg-white dark:bg-slate-900/50 border-b border-slate-100 dark:border-slate-800 sticky top-0 z-10 backdrop-blur-xl bg-white/80 dark:bg-slate-900/80">
+            <div className="bg-white dark:bg-slate-900/50 border-b border-slate-100 dark:border-slate-800 sticky top-0 z-10 bg-white/80 dark:bg-slate-900/80">
                 <div className="max-w-4xl mx-auto px-6 py-8">
                     <div className="flex items-end justify-between gap-6 mb-8">
                         <div>

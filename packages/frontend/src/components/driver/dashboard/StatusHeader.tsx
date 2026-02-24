@@ -36,7 +36,7 @@ export const StatusHeader: React.FC<StatusHeaderProps> = ({
 
     return (
         <div className="absolute top-0 left-0 right-0 z-10 p-4">
-            <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-lg rounded-2xl p-4 flex items-center justify-between border border-slate-100 dark:border-slate-800 transition-all duration-300">
+            <div className="bg-white/95 dark:bg-slate-900/95 shadow-lg rounded-2xl p-4 flex items-center justify-between border border-slate-100 dark:border-slate-800 transition-all duration-300">
                 {/* Status Indicator */}
                 <div className="flex items-center gap-3">
                     <div className="relative">

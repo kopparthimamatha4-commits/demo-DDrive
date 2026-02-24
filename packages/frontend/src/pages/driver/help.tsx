@@ -571,7 +571,7 @@ export default function HelpSupport() {
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                                 <button
                                     onClick={() => setShowCallModal(true)}
-                                    className="p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-emerald-50/50 dark:hover:bg-emerald-900/10 hover:border-emerald-200 dark:hover:border-emerald-800 transition-all text-left group backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50"
+                                    className="p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-emerald-50/50 dark:hover:bg-emerald-900/10 hover:border-emerald-200 dark:hover:border-emerald-800 transition-all text-left group bg-opacity-50 dark:bg-opacity-50"
                                 >
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-3">
@@ -588,7 +588,7 @@ export default function HelpSupport() {
                                 </button>
                                 <button
                                     onClick={() => setShowEmailModal(true)}
-                                    className="p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-emerald-50/50 dark:hover:bg-emerald-900/10 hover:border-emerald-200 dark:hover:border-emerald-800 transition-all text-left group backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50"
+                                    className="p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-emerald-50/50 dark:hover:bg-emerald-900/10 hover:border-emerald-200 dark:hover:border-emerald-800 transition-all text-left group bg-opacity-50 dark:bg-opacity-50"
                                 >
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-3">
@@ -605,7 +605,7 @@ export default function HelpSupport() {
                                 </button>
                                 <button
                                     onClick={() => setShowChatModal(true)}
-                                    className="p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-emerald-50/50 dark:hover:bg-emerald-900/10 hover:border-emerald-200 dark:hover:border-emerald-800 transition-all text-left group backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50"
+                                    className="p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-emerald-50/50 dark:hover:bg-emerald-900/10 hover:border-emerald-200 dark:hover:border-emerald-800 transition-all text-left group bg-opacity-50 dark:bg-opacity-50"
                                 >
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-3">
@@ -640,7 +640,7 @@ export default function HelpSupport() {
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                                 <button
                                     onClick={() => setShowVideoModal(true)}
-                                    className="p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-left group backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50"
+                                    className="p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-left group bg-opacity-50 dark:bg-opacity-50"
                                 >
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-start gap-3">
@@ -655,7 +655,7 @@ export default function HelpSupport() {
                                 </button>
                                 <button
                                     onClick={() => setShowGuideModal(true)}
-                                    className="p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-left group backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50"
+                                    className="p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-left group bg-opacity-50 dark:bg-opacity-50"
                                 >
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-start gap-3">
@@ -670,7 +670,7 @@ export default function HelpSupport() {
                                 </button>
                                 <button
                                     onClick={() => setShowTrainingModal(true)}
-                                    className="p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-left group backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50"
+                                    className="p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-left group bg-opacity-50 dark:bg-opacity-50"
                                 >
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-start gap-3">
@@ -738,7 +738,7 @@ export default function HelpSupport() {
                                     {filteredFAQs.map((faq) => (
                                         <div
                                             key={faq.id}
-                                            className="border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50"
+                                            className="border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden bg-opacity-50 dark:bg-opacity-50"
                                         >
                                             <button
                                                 onClick={() => toggleFAQ(faq.id)}
@@ -832,7 +832,7 @@ export default function HelpSupport() {
                         {/* Blob in Modal */}
                         <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/10 rounded-full blur-3xl -mr-10 -mt-10 pointer-events-none"></div>
 
-                        <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between sticky top-0 bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm z-20">
+                        <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between sticky top-0 bg-white/90 dark:bg-slate-900/90 z-20">
                             <h3 className="text-lg font-bold text-slate-900 dark:text-white">Email Support</h3>
                             <button onClick={() => setShowEmailModal(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">
                                 <X size={20} />
@@ -901,7 +901,7 @@ export default function HelpSupport() {
                         {/* Blob in Modal */}
                         <div className="absolute bottom-0 right-0 w-32 h-32 bg-purple-500/10 rounded-full blur-3xl -mr-10 -mb-10 pointer-events-none"></div>
 
-                        <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between relative z-10 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md">
+                        <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between relative z-10 bg-white/95 dark:bg-slate-900/95">
                             <div className="flex items-center gap-3">
                                 <div className="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center">
                                     <Headphones size={20} className="text-emerald-600 dark:text-emerald-400" />
@@ -957,12 +957,12 @@ export default function HelpSupport() {
 
             {/* Video Tutorials Modal */}
             {showVideoModal && (
-                <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+                <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
                     <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-xl max-h-[90vh] overflow-y-auto relative shadow-2xl">
                         {/* Decorative gradient blob */}
                         <div className="absolute top-0 right-0 w-48 h-48 bg-red-500/10 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none"></div>
 
-                        <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between sticky top-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md z-20 rounded-t-2xl">
+                        <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between sticky top-0 bg-white/95 dark:bg-slate-900/95 z-20 rounded-t-2xl">
                             <h3 className="text-xl font-bold text-slate-900 dark:text-white">Video Tutorials</h3>
                             <button
                                 onClick={() => setShowVideoModal(false)}
@@ -1034,12 +1034,12 @@ export default function HelpSupport() {
 
             {/* Driver Guide Modal */}
             {showGuideModal && (
-                <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+                <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
                     <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-xl max-h-[90vh] overflow-y-auto relative shadow-2xl">
                         {/* Blob in Modal */}
                         <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/10 rounded-full blur-3xl -mr-10 -mt-10 pointer-events-none"></div>
 
-                        <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between sticky top-0 bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm z-20">
+                        <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between sticky top-0 bg-white/90 dark:bg-slate-900/90 z-20">
                             <h3 className="text-lg font-bold text-slate-900 dark:text-white">Driver Guide</h3>
                             <button onClick={() => setShowGuideModal(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">
                                 <X size={20} />
@@ -1142,13 +1142,13 @@ export default function HelpSupport() {
 
             {/* Training Center Modal */}
             {showTrainingModal && (
-                <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+                <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
                     <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-2xl max-h-[90vh] overflow-y-auto relative shadow-2xl">
                         {/* Decorative gradient blob */}
                         <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-yellow-500/20 to-orange-500/20 rounded-full blur-3xl -mr-32 -mt-32 pointer-events-none"></div>
                         <div className="absolute bottom-0 left-0 w-64 h-64 bg-gradient-to-tr from-blue-500/10 to-indigo-500/10 rounded-full blur-3xl -ml-32 -mb-32 pointer-events-none"></div>
 
-                        <div className="p-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between sticky top-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md z-20 rounded-t-2xl">
+                        <div className="p-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between sticky top-0 bg-white/95 dark:bg-slate-900/95 z-20 rounded-t-2xl">
                             <div>
                                 <h3 className="text-xl font-bold text-slate-900 dark:text-white">Training Center</h3>
                                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Master your skills and boost your earnings</p>

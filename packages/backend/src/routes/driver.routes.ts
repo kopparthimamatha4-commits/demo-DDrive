@@ -5,8 +5,12 @@ import {
     getTripHistory,
     updateDriverStatus,
     getDriverStatus,
-    uploadDriverDocument
+    uploadDriverDocument,
+    updateDriverProfile,
+    getDriverPerformance,
+    updateDriverLocation
 } from '../controllers/driver.controller';
+
 import { protect, authorize } from '../middleware/authMiddleware';
 
 const router = Router();
@@ -20,7 +24,10 @@ router.use(authorize('driver'));
 
 // Profile
 router.get('/profile', getDriverProfile);
-router.put('/profile', getDriverProfile); // TODO: Add updateDriverProfile
+router.put('/profile', updateDriverProfile);
+
+// Performance
+router.get('/performance', getDriverPerformance);
 
 // Trip History
 router.get('/trips/history', getTripHistory);
@@ -30,7 +37,7 @@ router.get('/status', getDriverStatus);
 router.put('/status', updateDriverStatus);
 
 // Location update
-router.put('/location', updateDriverStatus); // TODO: Add updateDriverLocation
+router.put('/location', updateDriverLocation);
 
 import { upload } from '../config/cloudinary';
 // ...

@@ -628,7 +628,8 @@ export default function TripHistory() {
                                     {filteredTrips.map((trip) => (
                                         <div
                                             key={trip.id}
-                                            className="p-4 rounded border border-slate-100 dark:border-slate-800 hover:bg-emerald-50/50 dark:hover:bg-emerald-900/10 hover:border-emerald-200 dark:hover:border-emerald-800 transition-all cursor-pointer backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50"
+                                            onClick={() => handleViewDetails(trip.id)}
+                                            className="p-4 rounded border border-slate-100 dark:border-slate-800 hover:bg-emerald-50/50 dark:hover:bg-emerald-900/10 hover:border-emerald-200 dark:hover:border-emerald-800 transition-all cursor-pointer bg-white dark:bg-slate-900 bg-opacity-50 dark:bg-opacity-50"
                                         >
                                             <div className="flex items-start justify-between mb-3">
                                                 <div>
@@ -706,7 +707,8 @@ export default function TripHistory() {
                                             <div className="flex gap-2">
                                                 {trip.status === 'completed' && (
                                                     <button
-                                                        onClick={() => {
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
                                                             alert('Button clicked! Creating PDF...');
                                                             console.log('DOWNLOAD BUTTON CLICKED! Trip ID:', trip.id);
                                                             handleDownloadInvoice(trip.id);
@@ -724,7 +726,10 @@ export default function TripHistory() {
                                                     </button>
                                                 )}
                                                 <button
-                                                    onClick={() => handleViewDetails(trip.id)}
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        handleViewDetails(trip.id);
+                                                    }}
                                                     className="px-3 py-1.5 rounded bg-emerald-800 dark:bg-emerald-700 hover:bg-emerald-900 dark:hover:bg-emerald-800 text-white text-xs font-medium flex items-center gap-1 transition-colors"
                                                 >
                                                     <Eye size={12} />

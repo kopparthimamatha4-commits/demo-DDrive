@@ -6,6 +6,9 @@ import {
     Plus, Trash2, Download, Camera, Filter, Search, ChevronDown, Flag
 } from 'lucide-react';
 
+import { api } from '@/services/api';
+import { useAuth } from '@/context/AuthContext';
+
 // --- Definition & Mock Data ---
 interface VerificationEvent {
     id: string;
@@ -26,56 +29,63 @@ interface Document {
     verificationHistory: VerificationEvent[];
 }
 
-const DOCUMENTS_DATA_INITIAL: Document[] = [
-    {
-        id: '1',
-        name: 'Driving License',
-        status: 'Valid',
-        expiryDate: '2028-10-15',
-        description: 'Commercial Driving License',
-        issuingAuthority: 'RTO Hyderabad',
-        docNumber: 'TS09 20180012345',
-        verificationHistory: [{ id: 'v1', title: 'Verified', date: '2023-10-15', status: 'success', description: 'Database check passed.' }]
-    },
-    {
-        id: '2',
-        name: 'Vehicle Registration',
-        status: 'Valid',
-        expiryDate: '2026-03-20',
-        description: 'Sedan • TS 09 EA 4567',
-        issuingAuthority: 'Transport Dept',
-        docNumber: 'TS09 EA 4567',
-        verificationHistory: [{ id: 'v1', title: 'Verified', date: '2021-03-21', status: 'success', description: 'Ownership confirmed.' }]
-    },
-    {
-        id: '3',
-        name: 'Vehicle Insurance',
-        status: 'Expiring Soon',
-        expiryDate: '2024-01-15',
-        description: 'Comprehensive Policy',
-        issuingAuthority: 'HDFC ERGO',
-        docNumber: 'POL-99887766',
-        verificationHistory: [{ id: 'v1', title: 'Expires Soon', date: '2023-12-15', status: 'warning', description: 'Renew within 30 days.' }]
-    },
-    {
-        id: '6',
-        name: 'Pollution Certificate',
-        status: 'Expired',
-        expiryDate: '2023-11-01',
-        description: 'Emission Test Report',
-        issuingAuthority: 'Pollution Control Board',
-        docNumber: 'PUC-2023-HYD-009',
-        verificationHistory: [{ id: 'v1', title: 'Expired', date: '2023-11-02', status: 'warning', description: 'Document invalid.' }]
-    }
-];
-
 export default function DriverDocuments() {
-    const [documents, setDocuments] = useState<Document[]>(DOCUMENTS_DATA_INITIAL);
+    const { user } = useAuth();
+    const [documents, setDocuments] = useState<Document[]>([]);
+    const [loading, setLoading] = useState(true);
     const [selectedDoc, setSelectedDoc] = useState<Document | null>(null);
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
     const [isFilterDropdownOpen, setIsFilterDropdownOpen] = useState(false);
     const [filterStatus, setFilterStatus] = useState<string>('All');
     const fileInputRef = useRef<HTMLInputElement>(null);
+
+    React.useEffect(() => {
+        if (user?.id) {
+            fetchDocuments();
+        }
+    }, [user]);
+
+    const fetchDocuments = async () => {
+        try {
+            setLoading(true);
+            const res = await api.get(`/driver-documents/${user?.id}`);
+            if (res.success && res.data) {
+                // Map JSON structure to Frontend Structure
+                const mappedDocs: Document[] = Object.entries(res.data).map(([key, val]: [string, any], index) => {
+                    const statusMap: Record<string, 'Valid' | 'Expiring Soon' | 'Expired' | 'Pending'> = {
+                        'verified': 'Valid',
+                        'pending': 'Pending',
+                        'rejected': 'Expired',
+                        'expired': 'Expired'
+                    };
+
+                    return {
+                        id: (index + 1).toString(),
+                        name: val.name || key.toUpperCase(),
+                        status: statusMap[val.overallStatus] || 'Pending',
+                        expiryDate: val.expiryDate || 'N/A',
+                        description: val.authorizedVehicles || val.name,
+                        issuingAuthority: 'Government Authority',
+                        docNumber: val.licenseNumber || val.panNumber || 'N/A',
+                        verificationHistory: [
+                            {
+                                id: `v-${index}`,
+                                title: val.overallStatus === 'verified' ? 'Verified' : 'In Review',
+                                date: new Date().toISOString().split('T')[0],
+                                status: val.overallStatus === 'verified' ? 'success' : 'pending',
+                                description: `Document status is ${val.overallStatus}`
+                            }
+                        ]
+                    };
+                });
+                setDocuments(mappedDocs);
+            }
+        } catch (err) {
+            console.error('Failed to fetch documents:', err);
+        } finally {
+            setLoading(false);
+        }
+    };
 
     // --- Helpers ---
     const getStatusStyle = (status: string) => {
@@ -95,6 +105,17 @@ export default function DriverDocuments() {
             // Logic to update mock data state would go here
         }
     };
+
+    if (loading) {
+        return (
+            <div className="h-full flex items-center justify-center bg-slate-50 dark:bg-slate-950">
+                <div className="flex flex-col items-center gap-4">
+                    <div className="w-8 h-8 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
+                    <p className="text-sm font-medium text-slate-500">Syncing Compliance Docs...</p>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="h-full overflow-y-auto bg-slate-50 dark:bg-slate-950">
@@ -203,7 +224,7 @@ export default function DriverDocuments() {
                                     <div
                                         key={doc.id}
                                         onClick={() => setSelectedDoc(doc)}
-                                        className="group p-4 bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-100 dark:border-slate-700/50 hover:border-emerald-200 dark:hover:border-emerald-800 transition-all cursor-pointer flex items-center justify-between backdrop-blur-sm bg-opacity-50 dark:bg-opacity-50"
+                                        className="group p-4 bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-100 dark:border-slate-700/50 hover:border-emerald-200 dark:hover:border-emerald-800 transition-all cursor-pointer flex items-center justify-between bg-opacity-50 dark:bg-opacity-50"
                                     >
                                         <div className="flex items-center gap-4">
                                             <div className={`w-10 h-10 rounded-lg ${style.bg} flex items-center justify-center`}>
@@ -226,7 +247,7 @@ export default function DriverDocuments() {
                     {/* Pending Actions Section - "Missing Documents" Style */}
                     <div className="mt-8 pt-6 border-t border-slate-100 dark:border-slate-800 relative z-10">
                         <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">Required Actions</h2>
-                        <div className="p-4 rounded-lg bg-orange-50 dark:bg-orange-900/10 border border-orange-100 dark:border-orange-900/20 flex items-center justify-between backdrop-blur-sm">
+                        <div className="p-4 rounded-lg bg-orange-50 dark:bg-orange-900/10 border border-orange-100 dark:border-orange-900/20 flex items-center justify-between">
                             <div className="flex items-center gap-3">
                                 <div className="p-2 bg-orange-100 dark:bg-orange-900/30 text-orange-600 rounded-lg">
                                     <AlertTriangle size={16} />
@@ -255,7 +276,7 @@ export default function DriverDocuments() {
 
             {/* Details Modal */}
             {selectedDoc && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm animate-in fade-in">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 animate-in fade-in">
                     <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-6 shadow-xl border border-slate-200 dark:border-slate-800 relative overflow-hidden">
                         {/* Blob in Modal */}
                         <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 rounded-full blur-3xl -mr-10 -mt-10 pointer-events-none"></div>
@@ -316,7 +337,7 @@ export default function DriverDocuments() {
 
             {/* Add Modal */}
             {isAddModalOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm animate-in fade-in">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 animate-in fade-in">
                     <div className="bg-white dark:bg-slate-900 w-full max-w-sm rounded-2xl p-6 shadow-xl border border-slate-200 dark:border-slate-800 relative overflow-hidden">
                         {/* Blob in Modal */}
                         <div className="absolute top-0 left-0 w-32 h-32 bg-blue-500/10 rounded-full blur-3xl -ml-10 -mt-10 pointer-events-none"></div>
