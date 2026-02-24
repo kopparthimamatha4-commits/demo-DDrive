@@ -8,6 +8,7 @@ import {
 
 import { api } from '@/services/api';
 import { useAuth } from '@/context/AuthContext';
+import { NextPageWithLayout } from '../_app';
 
 // --- Definition & Mock Data ---
 interface VerificationEvent {
@@ -29,9 +30,52 @@ interface Document {
     verificationHistory: VerificationEvent[];
 }
 
-export default function DriverDocuments() {
+const DOCUMENTS_DATA_INITIAL: Document[] = [
+    {
+        id: '1',
+        name: 'Driving License',
+        status: 'Valid',
+        expiryDate: '2028-10-15',
+        description: 'Commercial Driving License',
+        issuingAuthority: 'RTO Hyderabad',
+        docNumber: 'TS09 20180012345',
+        verificationHistory: [{ id: 'v1', title: 'Verified', date: '2023-10-15', status: 'success', description: 'Database check passed.' }]
+    },
+    {
+        id: '2',
+        name: 'Vehicle Registration',
+        status: 'Valid',
+        expiryDate: '2026-03-20',
+        description: 'Sedan • TS 09 EA 4567',
+        issuingAuthority: 'Transport Dept',
+        docNumber: 'TS09 EA 4567',
+        verificationHistory: [{ id: 'v1', title: 'Verified', date: '2021-03-21', status: 'success', description: 'Ownership confirmed.' }]
+    },
+    {
+        id: '3',
+        name: 'Vehicle Insurance',
+        status: 'Expiring Soon',
+        expiryDate: '2024-01-15',
+        description: 'Comprehensive Policy',
+        issuingAuthority: 'HDFC ERGO',
+        docNumber: 'POL-99887766',
+        verificationHistory: [{ id: 'v1', title: 'Expires Soon', date: '2023-12-15', status: 'warning', description: 'Renew within 30 days.' }]
+    },
+    {
+        id: '6',
+        name: 'Pollution Certificate',
+        status: 'Expired',
+        expiryDate: '2023-11-01',
+        description: 'Emission Test Report',
+        issuingAuthority: 'Pollution Control Board',
+        docNumber: 'PUC-2023-HYD-009',
+        verificationHistory: [{ id: 'v1', title: 'Expired', date: '2023-11-02', status: 'warning', description: 'Document invalid.' }]
+    }
+];
+
+const DriverDocuments: NextPageWithLayout = () => {
     const { user } = useAuth();
-    const [documents, setDocuments] = useState<Document[]>([]);
+    const [documents, setDocuments] = useState<Document[]>(DOCUMENTS_DATA_INITIAL);
     const [loading, setLoading] = useState(true);
     const [selectedDoc, setSelectedDoc] = useState<Document | null>(null);
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -371,3 +415,5 @@ export default function DriverDocuments() {
 DriverDocuments.getLayout = function getLayout(page: React.ReactElement) {
     return <DriverLayout disableScroll={true}>{page}</DriverLayout>;
 };
+
+export default DriverDocuments;
